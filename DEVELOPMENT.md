@@ -14,6 +14,8 @@ redistributable here:
 |---|---|
 | `<this repo>\Scripts\Source` | this project's scripts |
 | `<Skyrim>\Data\Scripts\Source` or `<Skyrim>\Data\Source\Scripts` | vanilla and SKSE script sources |
+| `<SkyUI sources>\Scripts\Source` | `SKI_ConfigBase`, which the mod menu extends |
+| `<Lodestone>\Scripts\Source` | `Lodestone.psc`, the framework the scripts call for the group and the talents |
 
 ```
 PapyrusCompiler.exe <script or folder> ^
@@ -28,18 +30,27 @@ vanilla sources in one of the two game folders above depending on how it was
 installed - check which one exists. The list is order-independent and the
 separator is `;`.
 
-If the mod depends on another framework's scripts, that framework's
-`Scripts\Source` joins the `-i=` list, and a row joins the table above.
-
 ## The SKSE plugin
 
-The project has no C++ yet. When it does, this section will say how to
-configure and build it.
+`plugin-skse/` builds `Lifewarden.dll`, one DLL for SE 1.6.1170 and AE 1.7.x
+(Address Library, format 5). It needs:
 
-## What the author's own tree does differently, and why you do not need it
+- Visual Studio 2022 with the C++ workload, CMake 3.21 or newer;
+- vcpkg (set `VCPKG_ROOT`); the packages come from `vcpkg.json`;
+- CommonLibSSE-NG, which is the git submodule `extern/commonlibsse-ng`
+  (`git submodule update --init --recursive`).
 
-The author develops inside a Mod Organizer 2 instance, where this repository
-sits inside the mod folder and the compiler writes `.pex` up into it, so the
-game loads a build immediately. That arrangement is convenient and entirely
-optional: it is one way of pointing `-o=`, and nothing in the source depends
-on it.
+```
+cd plugin-skse
+cmake --preset vs2022-windows
+cmake --build build --config Release
+```
+
+After each build the DLL is copied to `SKSE/Plugins/` two levels above
+`plugin-skse/`, so a clone laid out as a mod folder deploys itself. Pass
+`-DLFW_OUTPUT_FOLDER=<folder>` to configure to deploy elsewhere, or an empty
+value to skip the copy. The pose bank in `data/` is embedded in the DLL.
+
+The pure parts (the clock, pose sampling, the bone mask and the one-cast-at-a-time
+rule) include no game header: `src/Touch/Timeline.h`, `src/Pose/PoseBank.h` and
+`src/Pose/OutputBlock.h` compile with any C++20 compiler.

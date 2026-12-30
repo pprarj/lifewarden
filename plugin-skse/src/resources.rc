@@ -1,0 +1,6 @@
+// Pose banks, embedded in the DLL. Ids: 100 * gesture + bank (gesture 1 = Mara's Touch, 2 = Renewal, 3 = Aegis of Stendarr, 4 = Kynareth's Thread: four sequences).
+// The paths are relative to this file.
+101 RCDATA "../data/mara_poses.bin"
+201 RCDATA "../data/renewal_poses.bin"
+301 RCDATA "../data/aegis_poses.bin"
+401 RCDATA "../data/chain_poses.bin"
